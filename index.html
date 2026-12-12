@@ -101,7 +101,7 @@ function render(){
 }
 const warning=(v)=>{$('error').hidden=!v;$('error').textContent=v??'';};
 function set(d){if(!Array.isArray(d.sections)||!d.sections.length||!Array.isArray(d.divisions)||!d.meta)throw Error('Invalid dashboard data');data=d;render();if(d.meta.warnings?.length) warning(d.meta.warnings.join(' '));else warning(null);}
-const verifiedCache='khri-bridge-overall-v2';
+const verifiedCache='khri-bridge-overall-v3';
 function combine(q, sheets, publishedAt) {
  const offices = new Map();
  for(const row of q.sections){
@@ -111,7 +111,10 @@ function combine(q, sheets, publishedAt) {
   }});
  }
  for(const [key,r] of Object.entries(sheets)){
-  const [division,subdivision,section]=key.split('/');
+  // The report also contains publication metadata outside the section records.
+  const parts=key.split('/');
+  if(parts.length!==3 || parts.some(part=>!part.trim()) || !r || typeof r!=='object')continue;
+  const [division,subdivision,section]=parts;
   const office=offices.get(key) || {division,subdivision,section};
   office.sheets={progress:ratio(r.a+r.c,r.b+r.e)};
   offices.set(key,office);
